@@ -27,7 +27,7 @@ export const EmailRemindersManager: React.FC = () => {
   const [customSubject, setCustomSubject] = useState('Recordatorio de Reunión Institucional - Inclusión Social');
   const [reminderType, setReminderType] = useState<'24h' | '2h' | 'custom'>('24h');
   const [customMessage, setCustomMessage] = useState(
-    'Estimado ciudadano, le recordamos su cita programada. Por favor acuda puntualmente con su documento de identidad.'
+    'Estimado participante, le recordamos que mañana tenemos agendada esta reunión institucional. Por favor esté pendiente y asegure su asistencia puntual.'
   );
   const [sentLogs, setSentLogs] = useState<Array<{ id: string; title: string; email: string; time: string; status: 'success' }>>([]);
   const [isSending, setIsSending] = useState(false);
@@ -150,7 +150,7 @@ export const EmailRemindersManager: React.FC = () => {
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Recordatorios Automáticos por Correo</h2>
           <p className="text-white/80 text-sm max-w-xl">
-            Configure y envíe alertas automáticas, avisos previos de 24h/2h y resúmenes de citas a todos los invitados del evento vía Gmail o cliente de correo predeterminado.
+            Configure y envíe alertas automáticas, avisos previos de 24h/2h y resúmenes de reuniones a todos los invitados del evento vía Gmail o cliente de correo predeterminado.
           </p>
         </div>
         <button
@@ -188,7 +188,7 @@ export const EmailRemindersManager: React.FC = () => {
           <form onSubmit={handleSendReminder} className="space-y-5">
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                Seleccionar Reunión / Cita Ciudadana (Más recientes primero)
+                Seleccionar Reunión Institucional (Más recientes primero)
               </label>
               {meetings.length === 0 ? (
                 <div className="p-4 rounded-xl bg-slate-50 text-slate-500 text-sm text-center">
@@ -247,7 +247,9 @@ export const EmailRemindersManager: React.FC = () => {
                   type="button"
                   onClick={() => {
                     setReminderType('24h');
-                    setCustomMessage('Le recordamos que mañana tenemos agendada su reunión institucional. Le esperamos puntualmente.');
+                    setCustomMessage(
+                      'Estimado participante, le recordamos que mañana tenemos agendada esta reunión institucional. Por favor esté pendiente y asegure su asistencia puntual.'
+                    );
                   }}
                   className={`p-3 rounded-xl border text-xs font-semibold flex flex-col items-center gap-1 transition cursor-pointer ${
                     reminderType === '24h'
@@ -262,7 +264,9 @@ export const EmailRemindersManager: React.FC = () => {
                   type="button"
                   onClick={() => {
                     setReminderType('2h');
-                    setCustomMessage('Le recordamos que su cita institucional es en pocas horas. Por favor prepare sus documentos.');
+                    setCustomMessage(
+                      'Le recordamos que nuestra reunión institucional iniciará en pocas horas. Por favor esté pendiente y prepárese para asistir puntualmente.'
+                    );
                   }}
                   className={`p-3 rounded-xl border text-xs font-semibold flex flex-col items-center gap-1 transition cursor-pointer ${
                     reminderType === '2h'
@@ -277,7 +281,9 @@ export const EmailRemindersManager: React.FC = () => {
                   type="button"
                   onClick={() => {
                     setReminderType('custom');
-                    setCustomMessage('Notificación importante acerca de su proceso de atención ciudadana e inclusión social.');
+                    setCustomMessage(
+                      'Notificación importante sobre nuestra reunión institucional programada. Por favor esté pendiente de los detalles y confirme su asistencia.'
+                    );
                   }}
                   className={`p-3 rounded-xl border text-xs font-semibold flex flex-col items-center gap-1 transition cursor-pointer ${
                     reminderType === 'custom'
