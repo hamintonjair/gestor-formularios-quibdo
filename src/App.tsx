@@ -89,6 +89,7 @@ function Dashboard() {
     Record<string, { schema: GoogleFormSchema; records: RegistrationRecord[] }>
   >(INITIAL_DEMO_FORMS_MAP);
   const [needsAuth, setNeedsAuth] = useState(true);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
@@ -151,11 +152,14 @@ function Dashboard() {
         setUser(currentUser);
         setToken(currentToken);
         setNeedsAuth(false);
+        setShowLanding(false);
+        setIsCheckingAuth(false);
       },
       () => {
         setUser(null);
         setToken(null);
         setNeedsAuth(true);
+        setIsCheckingAuth(false);
       }
     );
     return () => unsubscribe();
@@ -627,7 +631,21 @@ function Dashboard() {
     }
   };
 
-  // 4. Render Unauthenticated View
+  // 4. Render Unauthenticated / Auth Checking View
+  if (isCheckingAuth) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="flex flex-col items-center gap-3">
+          <div
+            className="w-8 h-8 rounded-full border-4 border-slate-200 border-t-blue-600 animate-spin"
+            style={{ borderTopColor: currentTheme.primaryHex }}
+          />
+          <p className="text-sm font-medium text-slate-600">Verificando sesión...</p>
+        </div>
+      </div>
+    );
+  }
+
   if (showLanding) {
     return <PublicLanding onGoToLogin={() => setShowLanding(false)} />;
   }

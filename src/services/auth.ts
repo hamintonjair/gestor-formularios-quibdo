@@ -37,10 +37,49 @@ const createProvider = () => {
   return p;
 };
 
-// Flag to indicate if we are in the middle of a sign-in flow.
+// Cache the access token in memory and sessionStorage (with expiration) so page refreshes preserve the active session.
+const TOKEN_STORAGE_KEY = 'gestor_google_oauth_token';
+const TOKEN_EXPIRY_KEY = 'gestor_google_oauth_expiry';
+const TOKEN_TTL_MS = 50 * 60 * 1000; // 50 minutes (Google OAuth access tokens expire at 60 min)
+
 let isSigningIn = false;
-// Cache the access token in memory. MUST NOT store in localStorage/sessionStorage.
 let cachedAccessToken: string | null = null;
+
+const saveAccessToken = (token: string | null) => {
+  cachedAccessToken = token;
+  try {
+    if (token) {
+      sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+      sessionStorage.setItem(TOKEN_EXPIRY_KEY, String(Date.now() + TOKEN_TTL_MS));
+    } else {
+      sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+      sessionStorage.removeItem(TOKEN_EXPIRY_KEY);
+    }
+  } catch {
+    // Ignore storage access errors in restricted browser contexts
+  }
+};
+
+const loadStoredAccessToken = (): string | null => {
+  if (cachedAccessToken) return cachedAccessToken;
+  try {
+    const token = sessionStorage.getItem(TOKEN_STORAGE_KEY);
+    const expiryStr = sessionStorage.getItem(TOKEN_EXPIRY_KEY);
+    if (!token || !expiryStr) return null;
+
+    const expiry = Number(expiryStr);
+    if (Number.isNaN(expiry) || Date.now() >= expiry) {
+      sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+      sessionStorage.removeItem(TOKEN_EXPIRY_KEY);
+      return null;
+    }
+
+    cachedAccessToken = token;
+    return token;
+  } catch {
+    return null;
+  }
+};
 
 // Check redirect result on load
 export const checkRedirectResult = async (): Promise<{ user: User; accessToken: string } | null> => {
@@ -54,8 +93,8 @@ export const checkRedirectResult = async (): Promise<{ user: User; accessToken: 
           ?._tokenResponse?.oauthAccessToken;
 
       if (token) {
-        cachedAccessToken = token;
-        return { user: result.user, accessToken: cachedAccessToken };
+        saveAccessToken(token);
+        return { user: result.user, accessToken: token };
       }
     }
   } catch (error) {
@@ -71,13 +110,14 @@ export const initAuth = (
 ) => {
   return onAuthStateChanged(auth, async (user: User | null) => {
     if (user) {
-      if (cachedAccessToken) {
-        if (onAuthSuccess) onAuthSuccess(user, cachedAccessToken);
+      const existingToken = loadStoredAccessToken();
+      if (existingToken) {
+        if (onAuthSuccess) onAuthSuccess(user, existingToken);
       } else {
         try {
           const redirectRes = await checkRedirectResult();
           if (redirectRes) {
-            cachedAccessToken = redirectRes.accessToken;
+            saveAccessToken(redirectRes.accessToken);
             if (onAuthSuccess) onAuthSuccess(redirectRes.user, redirectRes.accessToken);
             return;
           }
@@ -86,12 +126,12 @@ export const initAuth = (
         }
 
         if (!isSigningIn) {
-          cachedAccessToken = null;
+          saveAccessToken(null);
           if (onAuthFailure) onAuthFailure();
         }
       }
     } else {
-      cachedAccessToken = null;
+      saveAccessToken(null);
       if (onAuthFailure) onAuthFailure();
     }
   });
@@ -116,8 +156,8 @@ export const googleSignIn = async (): Promise<{ user: User; accessToken: string 
       );
     }
 
-    cachedAccessToken = token;
-    return { user: result.user, accessToken: cachedAccessToken };
+    saveAccessToken(token);
+    return { user: result.user, accessToken: token };
   } catch (error: unknown) {
     console.error('Sign in error:', error);
     const errObj = error as { code?: string };
@@ -143,14 +183,14 @@ export const googleSignInRedirect = async () => {
 };
 
 export const getAccessToken = async (): Promise<string | null> => {
-  return cachedAccessToken;
+  return loadStoredAccessToken();
 };
 
 export const setCachedAccessToken = (token: string | null) => {
-  cachedAccessToken = token;
+  saveAccessToken(token);
 };
 
 export const logout = async () => {
   await signOut(auth);
-  cachedAccessToken = null;
+  saveAccessToken(null);
 };
