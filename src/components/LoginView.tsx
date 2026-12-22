@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, AlertCircle, X, Building2, LogIn } from 'lucide-react';
+import { ShieldCheck, AlertCircle, X, Building2, Sparkles, ArrowRight } from 'lucide-react';
 import { GoogleSignInButton } from './GoogleSignInButton';
 import { BrandingConfig, ThemeConfig } from '../types/theme';
 
@@ -11,6 +11,8 @@ interface LoginViewProps {
   onLogin: () => void;
   onRedirectLogin: () => void;
   isLoggingIn: boolean;
+  enableDemoMode?: boolean;
+  onEnterDemo?: () => void;
 }
 
 export const LoginView: React.FC<LoginViewProps> = ({
@@ -21,6 +23,8 @@ export const LoginView: React.FC<LoginViewProps> = ({
   onLogin,
   onRedirectLogin,
   isLoggingIn,
+  enableDemoMode = false,
+  onEnterDemo,
 }) => {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col justify-between text-slate-800">
@@ -89,13 +93,42 @@ export const LoginView: React.FC<LoginViewProps> = ({
               <p className="text-[11px] text-slate-500 text-center max-w-xs leading-relaxed">
                 Inicia sesión con tu cuenta de Google Workspace para autorizar el acceso y sincronizar tus formularios de Google Forms y Google Drive.
               </p>
+
+              {enableDemoMode && onEnterDemo && (
+                <div className="w-full pt-4 mt-2 border-t border-slate-200 flex flex-col items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={onEnterDemo}
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    <span>Probar Demo Interactiva (sin cuenta Google)</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                  <span className="text-[11px] text-slate-400">
+                    Explora formularios, respuestas, estadísticas y agenda con datos de ejemplo.
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         </div>
       </div>
 
-      <footer className="py-4 text-center text-xs text-slate-400 border-t border-slate-200 bg-white">
-        {branding.subHeader}
+      <footer className="mt-auto py-4 px-4 sm:px-6 lg:px-8 border-t border-slate-200 bg-white">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+          <span>
+            © {new Date().getFullYear()} <strong className="text-slate-700">{branding.institutionName}</strong> · Todos los derechos reservados
+          </span>
+          <a
+            href="https://dev-jojama.onrender.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-indigo-600 hover:text-indigo-800 hover:underline transition-colors"
+          >
+            Developer Jojama — Visite mi página web
+          </a>
+        </div>
       </footer>
     </div>
   );

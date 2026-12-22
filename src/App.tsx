@@ -76,6 +76,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 
+const ENABLE_DEMO_MODE = (import.meta as any).env?.VITE_ENABLE_DEMO_MODE === 'true';
+
 function Dashboard() {
   const {
     branding,
@@ -95,6 +97,7 @@ function Dashboard() {
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [currentView, setCurrentView] = useState<'forms' | 'meetings' | 'guide' | 'reminders'>('forms');
   const [showLanding, setShowLanding] = useState(true);
+  const [isDemoMode, setIsDemoMode] = useState(false);
 
   // Form & Records State
   const [driveForms, setDriveForms] = useState<GoogleDriveFile[]>([]);
@@ -248,6 +251,23 @@ function Dashboard() {
   }, [needsAuth, user, loadDriveForms]);
 
   // Handle Sign In
+  const handleEnterDemo = () => {
+    setErrorMessage(null);
+    setIsDemoMode(true);
+    setShowLanding(false);
+    setNeedsAuth(false);
+    setDriveForms(INITIAL_DEMO_DRIVE_FORMS);
+    setLinkedSpreadsheet(INITIAL_DEMO_SPREADSHEET);
+    const firstId = INITIAL_DEMO_DRIVE_FORMS[0]?.id;
+    const firstDemo = firstId ? demoFormsMap[firstId] : null;
+    if (firstDemo) {
+      setCurrentForm(firstDemo.schema);
+      setRecords(firstDemo.records);
+      loadPropertiesFromGoogleForm(firstDemo.schema);
+    }
+    showToast('Modo Demo interactivo activo — explora formularios, registros y agenda libremente');
+  };
+
   const handleLogin = async () => {
     setIsLoggingIn(true);
     setErrorMessage(null);
@@ -647,7 +667,13 @@ function Dashboard() {
   }
 
   if (showLanding) {
-    return <PublicLanding onGoToLogin={() => setShowLanding(false)} />;
+    return (
+      <PublicLanding
+        onGoToLogin={() => setShowLanding(false)}
+        enableDemoMode={ENABLE_DEMO_MODE}
+        onEnterDemo={handleEnterDemo}
+      />
+    );
   }
 
   if (needsAuth) {
@@ -660,6 +686,8 @@ function Dashboard() {
         onLogin={handleLogin}
         onRedirectLogin={handleRedirectLogin}
         isLoggingIn={isLoggingIn}
+        enableDemoMode={ENABLE_DEMO_MODE}
+        onEnterDemo={handleEnterDemo}
       />
     );
   }
@@ -691,6 +719,42 @@ function Dashboard() {
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        {/* Interactive Demo Banner */}
+        {isDemoMode && !user && (
+          <div className="p-3.5 bg-indigo-50 border border-indigo-200 rounded-2xl text-xs sm:text-sm text-indigo-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+            <div className="flex items-center gap-2.5">
+              <Sparkles className="w-4 h-4 text-indigo-600 shrink-0" />
+              <span>
+                <strong>Modo Demo Interactivo:</strong> estás explorando datos de ejemplo. Puedes crear formularios, agregar campos, registrar respuestas y personalizar el tema.
+              </span>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsDemoMode(false);
+                  setNeedsAuth(true);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg text-xs transition-colors cursor-pointer"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Conectar Google</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsDemoMode(false);
+                  setNeedsAuth(true);
+                  setShowLanding(true);
+                }}
+                className="px-3 py-1.5 bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold rounded-lg text-xs transition-colors cursor-pointer"
+              >
+                Salir del Demo
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Toast Notification */}
         {successToast && (
           <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs sm:text-sm text-emerald-800 flex items-center justify-between shadow-xs animate-in fade-in">
@@ -856,6 +920,22 @@ function Dashboard() {
           <MeetingScheduler records={records} user={user} />
         )}
       </main>
+
+      <footer className="mt-auto border-t border-slate-200/80 bg-white/85 backdrop-blur-xs py-4 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+          <span>
+            © {new Date().getFullYear()} <strong className="text-slate-700">{branding.institutionName}</strong> · Todos los derechos reservados
+          </span>
+          <a
+            href="https://dev-jojama.onrender.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-indigo-600 hover:text-indigo-800 hover:underline transition-colors"
+          >
+            Developer Jojama — Visite mi página web
+          </a>
+        </div>
+      </footer>
 
       {/* Record Detail Modal */}
       <RegistrationDetailModal

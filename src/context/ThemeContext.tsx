@@ -26,8 +26,8 @@ interface ThemeContextType {
 const STORAGE_KEY = 'app_branding_config_v2';
 
 const DEFAULT_BRANDING: BrandingConfig = {
-  institutionName: 'Gestor',
-  subHeader: 'Plataforma integral de gestión',
+  institutionName: 'Gestor de Formularios Pro',
+  subHeader: 'Plataforma integral de formularios, registros y agenda',
   logoUrl: '/logo.jpg',
   logoType: 'custom',
   themeId: 'amber',
